@@ -18,7 +18,7 @@ image = st.file_uploader(label="Upload an Image File", type="image/*")
 
 img_matrix = None
 
-if(image is not None):
+if image is not None:
     img = Image.open(image)
     img_matrix = np.array(img)
 
@@ -48,10 +48,10 @@ if image is not None:
 
     with left:
         with st.container(height="content", width="stretch", horizontal_alignment="center"):
-            shape = res_matrix.shape
+            shape = img_matrix.shape
             r_matrix_str = np.array2string(res_matrix, threshold=1000, max_line_width=50)
             st.code(r_matrix_str, language="text")
-            st.caption(f"Resultant Matrix ({shape[0]} x {shape[1]})", text_alignment="center")
+            st.caption(f"Original Matrix ({shape[0]} x {shape[1]})", text_alignment="center")
 
     with right:
             with st.container(height="content", width="stretch", horizontal_alignment="center"):
@@ -59,4 +59,25 @@ if image is not None:
                 r_matrix_str = np.array2string(res_matrix, threshold=1000, max_line_width=50)
                 st.code(r_matrix_str, language="text")
                 st.caption(f"Resultant Matrix ({shape[0]} x {shape[1]})", text_alignment="center")
-                
+
+st.subheader("STEP 3: Calculating Covariance")
+st.text("Calculate the covariance to determine the relation of two variables with each other.")
+
+if image is not None:
+     cov_matrix = np.cov(img_matrix)
+     rc_matrix_str = np.array2string(cov_matrix, threshold=1000, max_line_width=50)
+
+     _, left, right, _ = st.columns([.5, 3, 3, .5], gap="large")
+     with left:
+        with st.container(height="content", width="stretch", horizontal_alignment="center"):
+            shape = res_matrix.shape
+            r_matrix_str = np.array2string(res_matrix, threshold=1000, max_line_width=50)
+            st.code(r_matrix_str, language="text")
+            st.caption(f"Resultant Matrix ({shape[0]} x {shape[1]})", text_alignment="center")
+
+     with right:
+            with st.container(height="content", width="stretch", horizontal_alignment="center"):
+                shape = res_matrix.shape
+                r_matrix_str = np.array2string(res_matrix, threshold=1000, max_line_width=50)
+                st.code(r_matrix_str, language="text")
+                st.caption(f"Resultant Matrix ({shape[0]} x {shape[1]})", text_alignment="center")
