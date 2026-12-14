@@ -173,4 +173,5 @@ def render_image():
         )
 
 
-render_image()
+if image is not None:
+    render_image()
