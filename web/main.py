@@ -1,10 +1,13 @@
+from io import BytesIO
+
 import numpy as np
 from PIL import Image
 import streamlit as st
 import matplotlib.pyplot as plt
 
 def reconstruct(k: int, vectors: np.ndarray, centered_matrix: np.ndarray, image_m: np.ndarray):
-    comp = eigen_vectors[:, :k]
+    print(type(k))
+    comp = vectors[:, :k]
     reduced_data = centered_matrix @ comp
 
     m = np.mean(image_m, axis=0)
@@ -51,7 +54,7 @@ st.subheader("STEP 2: Centering the data")
 st.text("Subtracting the image matrix with the mean")
 
 if image is not None:
-    mean = np.mean(img_matrix)
+    mean = np.mean(img_matrix, axis=0)
     res_matrix = img_matrix - mean
 
     _, left, right, _ = st.columns([.5, 3, 3, .5], gap="large")
@@ -133,23 +136,41 @@ if image is not None:
         st.caption("Eigenvalue vs Principal Component", text_alignment="center")
 
 
-
-def on_k_change():
-    k = st.session_state.k_slider
-    img = reconstruct(k, eigen_vectors, res_matrix, img_matrix)
-
-    with st.container(width="container"):
-        fig, ax = plt.subplots()
-        ax.set_title(f"Reconstructed using {k} components")
-        vis = ax.imshow(img, cmap="gray")
-        st.image(vis, width=500, height=500)
-
-
 st.subheader("Resultant Image")
-st.slider(
-    label="Set k (no. of components)",
-    min_value=0,
-    key="k_slider",
-    max_value=img_matrix.shape[0] * img_matrix.shape[1],
-    on_change=on_k_change
-)
+st.text("Number of components (k) is directly proportional to quality of the image.")
+
+@st.fragment
+def render_image():
+
+    k_val = st.slider(
+        "Number of components (k)",
+        min_value=1,
+        max_value=int(eigen_vectors.shape[1])
+    )
+
+    re_const = reconstruct(k_val, eigen_vectors, res_matrix, img_matrix)
+
+    fig, ax = plt.subplots()
+    ax.set_title(f"Reconstructed Image with {k_val} components")
+    ax.imshow(re_const, cmap="gray", vmin=0, vmax=255)
+    ax.axis("off")
+    with st.container(width="stretch", horizontal_alignment="center"):
+        st.pyplot(fig, width=500)
+    plt.close()
+
+    buff = BytesIO()
+    rec_img = Image.fromarray(
+        np.clip(re_const, 0, 255).astype(np.uint8)
+    )
+    rec_img.save(buff, format="PNG")
+
+    with st.container(width="stretch", horizontal_alignment="center"):
+        st.download_button(
+            label="Download Image",
+            data=buff.getvalue(),
+            file_name="reconstructed image.png",
+            mime="image/png"
+        )
+
+
+render_image()
