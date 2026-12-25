@@ -6,7 +6,6 @@ import streamlit as st
 import matplotlib.pyplot as plt
 
 def reconstruct(k: int, vectors: np.ndarray, centered_matrix: np.ndarray, image_m: np.ndarray):
-    print(type(k))
     comp = vectors[:, :k]
     reduced_data = centered_matrix @ comp
 
@@ -30,13 +29,13 @@ st.text("Upload a custom image or use the default one")
 image = st.file_uploader(label="Upload an Image File", type="image/*")
 
 img_matrix = None
+matrix_centered = None
 
 if image is not None:
     img = Image.open(image)
     img = img.convert("L")
     img_matrix = np.array(img)
 
-    print(img_matrix)
 
     st.image(img_matrix, caption="Original Image")
     matrix_str = np.array2string(img_matrix, threshold=1000, max_line_width=80)
@@ -55,21 +54,21 @@ st.text("Subtracting the image matrix with the mean")
 
 if image is not None:
     mean = np.mean(img_matrix, axis=0)
-    res_matrix = img_matrix - mean
+    matrix_centered = img_matrix - mean
 
     _, left, right, _ = st.columns([.5, 3, 3, .5], gap="large")
 
     with left:
-        with st.container(height="content", width="stretch", horizontal_alignment="center"):
+        with st.container(width="stretch", height=300, horizontal_alignment="center"):
             shape = img_matrix.shape
-            r_matrix_str = np.array2string(res_matrix, threshold=1000, max_line_width=50)
-            st.code(r_matrix_str, language="text")
+            r_matrix_str = np.array2string(matrix_centered, threshold=1000, max_line_width=50)
+            st.code(img_matrix, language="text")
             st.caption(f"Original Matrix ({shape[0]} x {shape[1]})", text_alignment="center")
 
     with right:
-            with st.container(height="content", width="stretch", horizontal_alignment="center"):
-                shape = res_matrix.shape
-                r_matrix_str = np.array2string(res_matrix, threshold=1000, max_line_width=50)
+            with st.container(height=300, width="stretch", horizontal_alignment="center"):
+                shape = matrix_centered.shape
+                r_matrix_str = np.array2string(matrix_centered, threshold=1000, max_line_width=50)
                 st.code(r_matrix_str, language="text")
                 st.caption(f"Resultant Matrix ({shape[0]} x {shape[1]})", text_alignment="center")
 
@@ -83,16 +82,16 @@ if image is not None:
      _, left, right, _ = st.columns([.5, 3, 3, .5], gap="large")
      with left:
         with st.container(height="content", width="stretch", horizontal_alignment="center"):
-            shape = res_matrix.shape
-            r_matrix_str = np.array2string(res_matrix, threshold=1000, max_line_width=50)
+            shape = img_matrix.shape
+            r_matrix_str = np.array2string(img_matrix, threshold=1000, max_line_width=50)
             st.code(r_matrix_str, language="text")
             st.caption(f"Original Matrix ({shape[0]} x {shape[1]})", text_alignment="center")
 
      with right:
             with st.container(height="content", width="stretch", horizontal_alignment="center"):
-                shape = res_matrix.shape
-                r_matrix_str = np.array2string(res_matrix, threshold=1000, max_line_width=50)
-                st.code(r_matrix_str, language="text")
+                shape = cov_matrix.shape
+                r_matrix_str = np.array2string(cov_matrix, threshold=1000, max_line_width=50)
+                st.code(cov_matrix, language="text")
                 st.caption(f"Resultant Matrix ({shape[0]} x {shape[1]})", text_alignment="center")
 
      fig, ax = plt.subplots()
@@ -148,7 +147,7 @@ def render_image():
         max_value=int(eigen_vectors.shape[1])
     )
 
-    re_const = reconstruct(k_val, eigen_vectors, res_matrix, img_matrix)
+    re_const = reconstruct(k_val, eigen_vectors, matrix_centered, img_matrix)
 
     fig, ax = plt.subplots()
     ax.set_title(f"Reconstructed Image with {k_val} components")

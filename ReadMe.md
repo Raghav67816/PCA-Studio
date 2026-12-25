@@ -7,7 +7,8 @@ A practical implementation of the concepts of **matrices** in Computer Science.
 ## Motivation
 At college, mathematics is all about getting the question right. But, what about the intuition and application ? 
 
-After all we won't be solving question later in our career we will be using **Matrices** as tools.
+After all we won't be solving mnkhnnbjbh  jh  jbvnvhyvm jbjum   jhkhj hhgfgh jhug 
+jgjnkji b uhgjn hiquestion later in our career we will be using **Matrices** as tools.
 
 To understand the why and how we use PCA is important.
 
