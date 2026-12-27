@@ -2,7 +2,7 @@
 
 A practical implementation of the concepts of **matrices** in Computer Science.
 
-[Demo Link](pcastudio.cooper.hackclub.app/)
+[Demo Link](https://pcastudio.cooper.hackclub.app/)
 
 ## Motivation
 At college, mathematics is all about getting the question right. But, what about the intuition and application ? 
